@@ -34,7 +34,7 @@ The framework has three main parts:
 
 ## Data
 
-ProbSOR-Bench is derived from SALICON and contains 15,000 annotated images (10,000 for training and 5,000 for testing). The release includes object bounding boxes, masks, and per-viewer rank annotations that capture multiple plausible attention orders for an image. [Download ProbSOR-Bench on Hugging Face](https://huggingface.co/datasets/Rongjin03/ProbSOR-Bench)
+ProbSOR-Bench is derived from [SALICON](https://www.salicon.net/) and contains 15,000 annotated images (10,000 for training and 5,000 for testing). The release includes object bounding boxes, masks, and per-viewer rank annotations that capture multiple plausible attention orders for an image. [Download ProbSOR-Bench on Hugging Face](https://huggingface.co/datasets/Rongjin03/ProbSOR-Bench)
 
 ## TODO List
 
