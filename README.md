@@ -24,7 +24,7 @@ ProbSOR reformulates SOR as a probabilistic problem. Instead of learning a singl
 
 ## Method
 
-![ProbSOR method overview](assets/readme/method_overview.png)
+![ProbSOR method overview](assets/method_overview.png)
 
 The framework has three main parts:
 
