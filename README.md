@@ -36,6 +36,57 @@ The framework has three main parts:
 
 ProbSOR-Bench is derived from [SALICON](https://www.salicon.net/) and contains 15,000 annotated images (10,000 for training and 5,000 for testing). The release includes object bounding boxes, masks, and per-viewer rank annotations that capture multiple plausible attention orders for an image. [Download ProbSOR-Bench on Hugging Face](https://huggingface.co/datasets/Rongjin03/ProbSOR-Bench)
 
+## Setup
+
+Extract `data.zip` to obtain `dataset/`, which contains `images/`, `psor.json`, and `categories.json`.
+
+Use Python 3.10 or newer. Install the data, tree, and evaluation dependencies.
+
+```sh
+python -m pip install ijson numpy Pillow pycocotools matplotlib
+```
+
+For inference, also install PyTorch for your hardware and the Qwen-VL dependencies.
+
+```sh
+python -m pip install torch torchvision "transformers>=4.57" peft accelerate qwen-vl-utils
+```
+
+## Data utilities and PSOR tree
+
+```sh
+python -m process_data.processdata dataset/psor.json psor_images.txt
+python -m process_data.filter psor_images.txt subset_images.txt subset_indices.txt
+python -m process_data.mask2json rank_maps/ predictions_with_masks.json
+python analyze_psor_paths.py --image_name 000000087038 \
+  --dataset_path dataset/psor.json --categories_path dataset/categories.json
+python visualize_psor_tree.py --image_name 000000087038 \
+  --dataset_path dataset/psor.json --categories_path dataset/categories.json \
+  --output psor_tree.png
+```
+
+`psorgraph.py` restores the probability tree from the published `psor_samples` entries. The tree and path utilities operate on these published annotations.
+
+## Inference
+
+Set `BASE_MODEL_ID` to a model identifier or directory that you can access. Set `ADAPTER_PATH` to a compatible adapter and use the input resolution it expects. Omit `--pretrained_path` to run the base model. Predictions contain rank, category, and bounding boxes in original image coordinates.
+
+```sh
+bash scripts/infer.sh --data-dir dataset \
+  --base_model_id "$BASE_MODEL_ID" \
+  --pretrained_path "$ADAPTER_PATH" \
+  --input_width 448 --input_height 448 \
+  --test_split 0,10 --output predictions.json
+```
+
+## Evaluation
+
+```sh
+python anno2metrics.py predictions.json --data-dir dataset --output metrics.json
+```
+
+The evaluator reports PA-SOR, normalized PA-SOR, and bbox IoU. It also accepts COCO-style predictions with a per-image `annotations` list. Pass `--evaluate-masks` when every predicted object has a COCO RLE mask to include mask IoU and MAE.
+
 ## TODO List
 
 - [x] Release ProbSOR-Bench.
